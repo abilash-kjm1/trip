@@ -128,7 +128,6 @@ function personSlides(){
   // groups it took to get there.
   const out = Object.keys(by).map(k=>by[k]).filter(p=> Math.abs(p.net)>0.004 );
   out.forEach(p=>{
-    p.lines.sort((a,b)=> a.amt-b.amt );          // what I owe first, biggest first
     // The card borrows one group for its currency and its wording: the group
     // the money is mostly about.
     p.gid = p.lines.slice().sort((a,b)=> Math.abs(b.amt)-Math.abs(a.amt) )[0].gid;
@@ -145,20 +144,30 @@ function personSlides(){
    Only drawn where there is more than one group: with one, the line above the
    figure already names it. */
 function slipHTML(p){
-  const rows = p.lines.map(l=>{
-    const owe = l.amt < 0, amt = Math.abs(l.amt);
+  const pay = p.net < 0;
+  // Groups that build the figure first, biggest first; the ones that come off
+  // it last, so the lines read down to the total rather than away from it.
+  const lines = p.lines.slice().sort((a,b)=>{
+    const aw = (a.amt<0)===pay, bw = (b.amt<0)===pay;
+    return aw===bw ? Math.abs(b.amt)-Math.abs(a.amt) : (aw ? -1 : 1);
+  });
+  const rows = lines.map(l=>{
+    // "With" means this group pulls the same way as the figure above. A group
+    // that pulls the other way is a credit, so it carries the minus - whether
+    // the card is money going out or money coming back.
+    const wi = (l.amt<0)===pay, amt = Math.abs(l.amt), owe = l.amt<0;
     return '<button class="hc-sl" type="button" data-gid="'+esc(l.gid)+'" aria-label="'+
         esc(groupName(l.gid))+', '+(owe ? 'you owe ' : esc(p.who)+' owes you ')+money(amt, l.gid)+'">'+
       '<span class="gi" aria-hidden="true"><span class="ms">'+groupIcon(l.gid)+'</span></span>'+
       '<span class="gn">'+esc(groupName(l.gid))+'</span>'+
-      // A group they owe me in comes off what I send, so the slip reads as one sum.
-      '<span class="gv'+(owe ? '' : ' pos')+'">'+(owe ? '' : '−')+money(amt, l.gid)+'</span>'+
+      '<span class="gv'+(wi ? '' : ' off')+'">'+(wi ? '' : '−')+money(amt, l.gid)+'</span>'+
     '</button>';
   }).join("");
+  // No total line: the figure above the slip is the total, and printing it
+  // twice was what made the card look like a box stuck on a card.
   return '<div class="hc-slip">'+
-    '<div class="hc-sls'+(p.lines.length>3 ? " tall" : "")+'">'+rows+'</div>'+
-    '<div class="hc-stot"><span>'+(p.net<0 ? 'You send '+esc(p.who) : esc(p.who)+' sends you')+'</span>'+
-      '<b>'+money(p.amt, p.gid)+'</b></div>'+
+    '<p class="hc-scap">Where it comes from</p>'+
+    '<div class="hc-sls'+(lines.length>3 ? " tall" : "")+'">'+rows+'</div>'+
   '</div>';
 }
 
@@ -467,7 +476,7 @@ function viewHome(main){
     const pay = p.dir==="pay", one = p.lines.length===1;
     const forWhat = one ? whatFor(p.gid, p.who) : null;
     const key = p.gid+"|"+p.who;
-    const sl = el("div","hc-slide "+(pay ? "owe" : "get"));
+    const sl = el("div","hc-slide "+(pay ? "owe" : "get")+(one ? "" : " multi"));
     sl.setAttribute("role","group");
     sl.setAttribute("aria-roledescription","slide");
     sl.setAttribute("aria-label", (i+1)+" of "+slides.length);

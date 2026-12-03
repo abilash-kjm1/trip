@@ -1140,9 +1140,7 @@ button, input, select, textarea{ font-family:var(--f); }
 :root[data-theme="red"] .hc-btn:not(:disabled){ background:#FFF6F4; color:#B3262B; }
 :root[data-theme="red"] .hc-btn:disabled{ background:rgba(255,246,244,.18); color:var(--hero-get); }
 :root[data-theme="red"] .hc-btn2{ background:rgba(255,246,244,.20); color:#FFF6F4; }
-:root[data-theme="red"] .hc-sl,
-:root[data-theme="red"] .hc-stot b{ color:#FFF6F4; }
-:root[data-theme="red"] .hc-slip{ box-shadow:inset 0 0 0 1px rgba(255,246,244,.16); }
+:root[data-theme="red"] .hc-sl{ color:#FFF6F4; }
 
 /* Room above the card for the bird, who sits in the layer behind it: his feet
    and the bottom of his tail are hidden by the card's top edge. */
@@ -1195,9 +1193,7 @@ button, input, select, textarea{ font-family:var(--f); }
 :root[data-theme="purple"] .hero-wrap.sky-night .hero.carousel{
   --hero-paper:rgba(247,243,254,.13); --hero-sep:rgba(247,243,254,.18);
   --hero-dash:rgba(247,243,254,.32); --hero-tile:rgba(247,243,254,.16); }
-:root[data-theme="purple"] .hero-wrap.sky-night .hc-sl,
-:root[data-theme="purple"] .hero-wrap.sky-night .hc-stot b{ color:#F7F3FE; }
-:root[data-theme="purple"] .hero-wrap.sky-night .hc-slip{ box-shadow:inset 0 0 0 1px rgba(247,243,254,.14); }
+:root[data-theme="purple"] .hero-wrap.sky-night .hc-sl{ color:#F7F3FE; }
 :root[data-theme="purple"] .hero-wrap.sky-night .hero .hc-foot .net{ background:rgba(247,243,254,.12); }
 :root[data-theme="purple"] .hero-wrap.sky-night .hc-btn:not(:disabled){ background:#F7F3FE; color:#3A2A58; }
 :root[data-theme="purple"] .hero-wrap.sky-night .hc-btn:disabled{ background:rgba(247,243,254,.16); color:#A6E6C8; }
@@ -2534,6 +2530,7 @@ span.af-pill{ cursor:default; padding-right:12px; }
 .hero h2.hc-amt{ margin:2px 0 0; max-width:none; font-family:var(--serif); font-weight:600;
   font-size:clamp(42px,12vw,56px); line-height:1; letter-spacing:-.03em;
   font-variant-numeric:tabular-nums; }
+.hero .hc-slide.multi h2.hc-amt{ font-size:clamp(34px,9.6vw,46px); }
 .hc-slide.owe .hc-amt{ color:var(--hero-owe); }
 .hc-slide.get .hc-amt{ color:var(--hero-get); }
 .hc-slide.done .hero, .hc-slide.done .hc-amt{ margin-top:var(--s4); font-size:clamp(26px,7.4vw,34px);
@@ -2542,34 +2539,33 @@ span.af-pill{ cursor:default; padding-right:12px; }
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
 /* ---- the slip: where a person's figure comes from ----
-   One line per group, then the total under a dashed rule, so the card shows
-   its own arithmetic. Only on a card that spans more than one group. */
-.hc-slip{ position:relative; margin:var(--s3) 0 0; padding:2px var(--s3);
-  background:var(--hero-paper); border-radius:12px;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.5); }
-.hc-sl{ display:flex; align-items:center; gap:10px; width:100%; padding:9px 0;
-  background:transparent; border:0; font:inherit; font-size:13px; text-align:left;
+   One ruled line per group, under the figure the lines add up to. No panel
+   around it and no total printed twice: the figure above the slip is the
+   total. Only on a card that spans more than one group. */
+.hc-slip{ position:relative; margin:var(--s4) 0 0;
+  border-top:1.5px dashed var(--hero-dash); }
+.hero p.hc-scap{ margin:9px 0 1px; max-width:none; font-size:10px; font-weight:700;
+  letter-spacing:.09em; text-transform:uppercase; color:var(--hero-soft); opacity:.85; }
+.hc-sl{ display:flex; align-items:center; gap:10px; width:100%; padding:7px 0;
+  background:transparent; border:0; font:inherit; font-size:13.5px; text-align:left;
   color:var(--hero-ink); cursor:pointer; }
 .hc-sl + .hc-sl{ border-top:1px solid var(--hero-sep); }
 .hc-sl:active{ opacity:.6; }
-.hc-sl .gi{ flex:0 0 auto; width:22px; height:22px; border-radius:7px;
-  background:var(--hero-tile); display:flex; align-items:center; justify-content:center; }
-.hc-sl .gi .ms{ font-size:14px; color:var(--hero-soft); }
+.hc-sl .gi{ flex:0 0 auto; display:flex; align-items:center; justify-content:center; }
+.hc-sl .gi .ms{ font-size:17px; color:var(--hero-soft); }
 .hc-sl .gn{ flex:1; min-width:0; font-weight:600; white-space:nowrap; overflow:hidden;
   text-overflow:ellipsis; }
-.hc-sl .gv{ flex:0 0 auto; font-weight:700; font-variant-numeric:tabular-nums;
-  color:var(--hero-owe); }
-.hc-sl .gv.pos{ color:var(--hero-get); }
-/* Four groups or more: the lines scroll rather than pushing the button off the
-   card. The total stays put below them, where it belongs. */
-.hc-sls.tall{ max-height:132px; overflow-y:auto; -webkit-overflow-scrolling:touch;
+.hc-sl .gv{ flex:0 0 auto; font-weight:700; font-variant-numeric:tabular-nums; }
+/* A line that builds the figure takes the figure's own colour; one that comes
+   off it stays quiet, so the eye follows the sum rather than fighting it. */
+.hc-slide.owe .hc-sl .gv{ color:var(--hero-owe); }
+.hc-slide.get .hc-sl .gv{ color:var(--hero-get); }
+.hc-slide.owe .hc-sl .gv.off,
+.hc-slide.get .hc-sl .gv.off{ color:var(--hero-soft); font-weight:600; }
+/* Four groups or more: the lines scroll rather than pushing the button off
+   the card. */
+.hc-sls.tall{ max-height:124px; overflow-y:auto; -webkit-overflow-scrolling:touch;
   overscroll-behavior:contain; }
-.hc-stot{ display:flex; align-items:baseline; justify-content:space-between; gap:var(--s3);
-  padding:10px 0; border-top:1.5px dashed var(--hero-dash); font-size:13px; }
-.hc-stot span{ min-width:0; font-weight:600; color:var(--hero-soft);
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.hc-stot b{ flex:0 0 auto; font-family:var(--serif); font-size:19px; font-weight:600;
-  letter-spacing:-.01em; font-variant-numeric:tabular-nums; color:var(--hero-ink); }
 
 /* Settling with one person across several groups: a group a line, with its own
    action, because each group records its own payment. */
