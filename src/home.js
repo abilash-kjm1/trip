@@ -98,12 +98,68 @@ let TH_SEEN = false;     // the sections below the card have risen in once this 
 let HERO_SWEPT = null;   // the card the light last passed over, so a redraw does not replay it
 const NUDGED = {};             // "gid|name" -> reminded this session
 
-// What I owe first, biggest first; then what I am owed, biggest first.
-function heroSlides(){
-  const plan = toDoNext();
-  const big = (a,b)=> b.amt-a.amt;
-  return plan.filter(t=>t.dir==="pay").sort(big)
-    .concat(plan.filter(t=>t.dir==="get").sort(big));
+/* One card per person, not per group. Owing somebody in two groups is one
+   debt as far as the two of us are concerned, so the figure on the card is
+   what stands between us, and the slip under it says where each part of it
+   came from - a group they owe me in shows as a credit against the rest.
+
+   Currencies never meet. Rupees in one group and dollars in another make two
+   cards, because paying one has nothing to do with the other.
+
+   What I owe comes first, biggest first; then what I am owed. */
+function personSlides(){
+  const by = {};
+  joinedHere().forEach(g=>{
+    const me = meIn(g.id);
+    if(!me) return;
+    const cur = curOf(g.id);
+    transferPlan(g.id).forEach(t=>{
+      const who = t.from===me ? t.to : t.to===me ? t.from : null;
+      if(!who) return;
+      // Minus is money leaving me, so the lines add up the way the slip reads.
+      const amt = (t.from===me ? -1 : 1) * t.amt;
+      const k = cur+" "+who;
+      const p = by[k] || (by[k] = {who:who, cur:cur, gid:g.id, net:0, lines:[]});
+      p.net += amt;
+      p.lines.push({gid:g.id, amt:amt});
+    });
+  });
+  // Somebody I owe as much as they owe me has nothing to settle, however many
+  // groups it took to get there.
+  const out = Object.keys(by).map(k=>by[k]).filter(p=> Math.abs(p.net)>0.004 );
+  out.forEach(p=>{
+    p.lines.sort((a,b)=> a.amt-b.amt );          // what I owe first, biggest first
+    // The card borrows one group for its currency and its wording: the group
+    // the money is mostly about.
+    p.gid = p.lines.slice().sort((a,b)=> Math.abs(b.amt)-Math.abs(a.amt) )[0].gid;
+    p.dir = p.net<0 ? "pay" : "get";
+    p.amt = Math.abs(p.net);
+    p.mixed = p.lines.some(l=>l.amt<-0.004) && p.lines.some(l=>l.amt>0.004);
+  });
+  return out.filter(p=>p.dir==="pay").sort((a,b)=> b.amt-a.amt )
+    .concat(out.filter(p=>p.dir==="get").sort((a,b)=> b.amt-a.amt ));
+}
+
+/* Where a person's figure comes from, group by group. The lines add up to the
+   total under the dashed rule, so nobody has to take the card's word for it.
+   Only drawn where there is more than one group: with one, the line above the
+   figure already names it. */
+function slipHTML(p){
+  const rows = p.lines.map(l=>{
+    const owe = l.amt < 0, amt = Math.abs(l.amt);
+    return '<button class="hc-sl" type="button" data-gid="'+esc(l.gid)+'" aria-label="'+
+        esc(groupName(l.gid))+', '+(owe ? 'you owe ' : esc(p.who)+' owes you ')+money(amt, l.gid)+'">'+
+      '<span class="gi" aria-hidden="true"><span class="ms">'+groupIcon(l.gid)+'</span></span>'+
+      '<span class="gn">'+esc(groupName(l.gid))+'</span>'+
+      // A group they owe me in comes off what I send, so the slip reads as one sum.
+      '<span class="gv'+(owe ? '' : ' pos')+'">'+(owe ? '' : '−')+money(amt, l.gid)+'</span>'+
+    '</button>';
+  }).join("");
+  return '<div class="hc-slip">'+
+    '<div class="hc-sls'+(p.lines.length>3 ? " tall" : "")+'">'+rows+'</div>'+
+    '<div class="hc-stot"><span>'+(p.net<0 ? 'You send '+esc(p.who) : esc(p.who)+' sends you')+'</span>'+
+      '<b>'+money(p.amt, p.gid)+'</b></div>'+
+  '</div>';
 }
 
 /* ---- Purple theme: the Today card as a little sky ----
@@ -334,7 +390,7 @@ function viewHome(main){
   /* ---- the feature panel: everything to settle, one card at a time ----
      The amount is the point of each card, so it is the biggest thing on it;
      who, which group and what for sit around it. */
-  const slides = heroSlides();
+  const slides = personSlides();
   if(HERO_I >= slides.length) HERO_I = 0;
   const still = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 
@@ -367,57 +423,80 @@ function viewHome(main){
       '<p class="hc-for">Nobody owes anybody in any of your groups.</p>';
     track.appendChild(s0);
   }
-  slides.forEach((t,i)=>{
-    const pay = t.dir==="pay", forWhat = whatFor(t.gid, t.who), key = t.gid+"|"+t.who;
+  slides.forEach((p,i)=>{
+    const pay = p.dir==="pay", one = p.lines.length===1;
+    const forWhat = one ? whatFor(p.gid, p.who) : null;
+    const key = p.gid+"|"+p.who;
     const sl = el("div","hc-slide "+(pay ? "owe" : "get"));
     sl.setAttribute("role","group");
     sl.setAttribute("aria-roledescription","slide");
     sl.setAttribute("aria-label", (i+1)+" of "+slides.length);
     sl.innerHTML =
       '<div class="hc-top">'+
-        '<span class="hc-av" aria-hidden="true">'+esc(initials(t.who))+'</span>'+
-        '<span class="hc-chip">'+(pay ? "You owe" : "Owed to you")+'<i aria-hidden="true"></i>'+esc(groupName(t.gid))+'</span>'+
+        '<span class="hc-av" aria-hidden="true">'+esc(initials(p.who))+'</span>'+
+        '<span class="hc-chip">'+(pay ? "You owe" : "Owed to you")+'<i aria-hidden="true"></i>'+
+          esc(one ? groupName(p.gid) : p.lines.length+" groups")+'</span>'+
       '</div>'+
-      '<p class="hc-line">'+(pay ? 'You owe <b>'+esc(t.who)+'</b>' : '<b>'+esc(t.who)+'</b> owes you')+'</p>'+
-      '<h2 class="hc-amt">'+money(t.amt, t.gid)+'</h2>'+
-      '<p class="hc-for">'+(forWhat ? 'for '+esc(forWhat) : 'in '+esc(groupName(t.gid)))+'</p>'+
+      // "on balance" only where a group pulls the other way, because that is
+      // the only time the figure is not simply the sum of the parts.
+      '<p class="hc-line">'+(pay ? 'You owe <b>'+esc(p.who)+'</b>' : '<b>'+esc(p.who)+'</b> owes you')+
+        (p.mixed ? ', on balance' : '')+'</p>'+
+      '<h2 class="hc-amt">'+money(p.amt, p.gid)+'</h2>'+
+      (one ? '<p class="hc-for">'+(forWhat ? 'for '+esc(forWhat) : 'in '+esc(groupName(p.gid)))+'</p>'
+           : slipHTML(p))+
       '<div class="act"></div>';
+    // Each line of the slip opens that group, at what the two of us share in it.
+    [].forEach.call(sl.querySelectorAll(".hc-sl"), (line)=>{
+      line.addEventListener("click", ()=>{
+        const gid = line.getAttribute("data-gid");
+        openGroup(gid);
+        setTimeout(()=> sheetPerson(p.who), 260);
+      });
+    });
     const b = el("button","btn dark hc-btn");
-    const label = (pay ? "Pay " : "Remind ")+t.who;
-    b.setAttribute("aria-label", label+" "+money(t.amt, t.gid));
-    if(!pay && NUDGED[key]){
-      b.innerHTML = face("done","Reminder sent"); b.disabled = true;
-      b.setAttribute("aria-label","Reminder sent to "+t.who);
+    if(pay){
+      // One group: straight to recording it, as before. Several: the sheet
+      // that walks them, because one payment between us is still one record
+      // per group.
+      b.innerHTML = face("north_east", one ? "Pay "+p.who : "Pay "+money(p.amt, p.gid));
+      b.setAttribute("aria-label", "Pay "+p.who+" "+money(p.amt, p.gid));
+      b.addEventListener("click", ()=>{
+        if(!one) return sheetSettleAcross(p);
+        const me = meIn(p.gid);
+        openGroup(p.gid);
+        setTimeout(()=> sheetSettle(me, p.who, p.amt, null), 260);
+      });
     } else {
-      b.innerHTML = face(pay ? "north_east" : "notifications_active", label);
-    }
-    b.addEventListener("click", ()=>{
-      if(pay){
-        // I owe them: record that I paid.
-        const me = meIn(t.gid);
-        openGroup(t.gid);
-        setTimeout(()=> sheetSettle(me, t.who, t.amt, null), 260);
-        return;
-      }
       // They owe me: ask them for it. If they have already paid and simply
       // forgot to say so, "They paid me" beside this records it instead.
-      if(sendNudge(t.gid, t.who, t.amt, b)){
-        NUDGED[key] = true;
-        b.innerHTML = face("done","Reminder sent");
-        b.setAttribute("aria-label","Reminder sent to "+t.who);
+      // Across several groups both of those are per group, so the sheet
+      // offers them a group at a time rather than sending two emails at once.
+      b.setAttribute("aria-label", "Remind "+p.who+" about "+money(p.amt, p.gid));
+      if(one && NUDGED[key]){
+        b.innerHTML = face("done","Reminder sent"); b.disabled = true;
+        b.setAttribute("aria-label","Reminder sent to "+p.who);
+      } else {
+        b.innerHTML = face("notifications_active","Remind "+p.who);
       }
-    });
+      b.addEventListener("click", ()=>{
+        if(!one) return sheetSettleAcross(p);
+        if(sendNudge(p.gid, p.who, p.amt, b)){
+          NUDGED[key] = true;
+          b.innerHTML = face("done","Reminder sent");
+          b.setAttribute("aria-label","Reminder sent to "+p.who);
+        }
+      });
+    }
     sl.querySelector(".act").appendChild(b);
-    // Money that has already arrived, which they never got round to recording.
-    if(!pay){
+    if(!pay && one){
       const m = el("button","hc-btn2");
       m.type = "button";
       m.innerHTML = face("task_alt","They paid me");
-      m.setAttribute("aria-label", t.who+" paid me - mark "+money(t.amt, t.gid)+" as received");
+      m.setAttribute("aria-label", p.who+" paid me - mark "+money(p.amt, p.gid)+" as received");
       m.addEventListener("click", ()=>{
-        const me = meIn(t.gid);
-        openGroup(t.gid);
-        setTimeout(()=> sheetSettle(t.who, me, t.amt, null), 260);
+        const me = meIn(p.gid);
+        openGroup(p.gid);
+        setTimeout(()=> sheetSettle(p.who, me, p.amt, null), 260);
       });
       sl.querySelector(".act").appendChild(m);
     }
@@ -634,6 +713,62 @@ function sheetPickGroup(){
         '<span class="t2">'+everyoneIn(g.id).length+' members</span></span>'+
         '<span class="right"><span class="ms" aria-hidden="true" style="color:var(--ink-3)">chevron_right</span></span>';
       r.addEventListener("click", ()=>{ closeSheet(); openGroup(g.id); setTimeout(()=>sheetExpense(null),260); });
+      host.appendChild(r);
+    });
+  }, render);
+}
+
+/* Settling with one person across several groups. One transfer between us in
+   real life, but each group keeps its own record of it, so this lists them and
+   opens them one at a time. It writes nothing itself: every amount still goes
+   through the group's own payment slip, which is the only thing allowed to
+   record money. */
+function sheetSettleAcross(p){
+  const pay = p.net < 0, tot = money(p.amt, p.gid);
+  openSheet("Settle with "+p.who, (b)=>{
+    b.innerHTML =
+      '<p class="lead">'+(pay
+        ? 'You owe '+esc(p.who)+' <b>'+tot+'</b> across '+p.lines.length+' groups. Send it in one go if you like — then record it here, group by group, so every group’s ledger stays right.'
+        : esc(p.who)+' owes you <b>'+tot+'</b> across '+p.lines.length+' groups. Each group asks on its own, so nobody gets two reminders at once.')+
+      '</p><div class="card" id="saList"></div>';
+    const host = $("saList");
+    p.lines.forEach(l=>{
+      const owe = l.amt < 0, amt = Math.abs(l.amt), key = l.gid+"|"+p.who;
+      const r = el("div","sa-line");
+      r.innerHTML =
+        '<span class="cat"><span class="ms" aria-hidden="true">'+groupIcon(l.gid)+'</span></span>'+
+        '<span class="body"><span class="t1">'+esc(groupName(l.gid))+'</span>'+
+          '<span class="t2">'+(owe ? 'you owe '+money(amt, l.gid)
+                                   : esc(p.who)+' owes you '+money(amt, l.gid))+'</span></span>'+
+        '<span class="acts"></span>';
+      const acts = r.querySelector(".acts");
+      const slip = (from, to)=>{
+        closeSheet();
+        openGroup(l.gid);
+        setTimeout(()=> sheetSettle(from, to, amt, null), 260);
+      };
+      if(owe){
+        const go = el("button","btn s sa-b","Record");
+        go.type = "button";
+        go.setAttribute("aria-label","Record paying "+money(amt, l.gid)+" in "+groupName(l.gid));
+        go.addEventListener("click", ()=> slip(meIn(l.gid), p.who) );
+        acts.appendChild(go);
+      } else {
+        const nd = el("button","btn s sa-b", NUDGED[key] ? "Reminded" : "Remind");
+        nd.type = "button";
+        nd.disabled = !!NUDGED[key];
+        nd.setAttribute("aria-label","Remind "+p.who+" about "+money(amt, l.gid)+" in "+groupName(l.gid));
+        nd.addEventListener("click", ()=>{
+          if(sendNudge(l.gid, p.who, amt, null)){
+            NUDGED[key] = true; nd.textContent = "Reminded"; nd.disabled = true;
+          }
+        });
+        const got = el("button","btn s sa-b","Paid me");
+        got.type = "button";
+        got.setAttribute("aria-label", p.who+" paid me — mark "+money(amt, l.gid)+" received in "+groupName(l.gid));
+        got.addEventListener("click", ()=> slip(p.who, meIn(l.gid)) );
+        acts.appendChild(nd); acts.appendChild(got);
+      }
       host.appendChild(r);
     });
   }, render);
