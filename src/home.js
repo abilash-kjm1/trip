@@ -162,6 +162,46 @@ function slipHTML(p){
   '</div>';
 }
 
+/* ---- Red theme: Ember on the card ----
+   An original bird of our own: a round coral one with a sweep of tail
+   feathers, two feathers for a crest and a pair of brows that leave him
+   looking permanently unimpressed - which is about right for a screen whose
+   job is telling you what you owe. He perches behind the card's top edge, so
+   the bottom of him is hidden by it and nothing he does can cover a word the
+   card says. Awake under the sun, dozing with his eyes shut after seven, with
+   a few embers rising past him. The other themes never show him. */
+const EM_BASE =
+  '<g stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">'+
+    '<path class="em-tail" d="M26 42L0 20 8 44-2 58 24 58z" fill="#C9252E"/>'+
+    '<path d="M52 20C47 5 56-1 63 2c-3 6-1 10 3 15z" fill="#C9252E"/>'+
+    '<path d="M64 17C67 3 77 1 81 6c-5 4-8 9-8 15z" fill="#C9252E"/>'+
+    '<ellipse cx="60" cy="52" rx="38" ry="31" fill="#F15153"/>'+
+  '</g>'+
+  '<ellipse cx="63" cy="66" rx="21" ry="14" fill="#FFD9CE"/>'+
+  '<path d="M93 47L114 54 93 62z" fill="#FFB03A" stroke="#fff" stroke-width="3" '+
+    'stroke-linejoin="round" paint-order="stroke"/>'+
+  '<path d="M94 55h15" stroke="#C9252E" stroke-width="1.6" stroke-linecap="round"/>';
+const EM_AWAKE =
+  '<ellipse class="hd-blink" cx="66" cy="45" rx="9" ry="11" fill="#fff" stroke="#4A1416" stroke-width="2"/>'+
+  '<ellipse class="hd-blink" cx="85" cy="45" rx="7.5" ry="9.5" fill="#fff" stroke="#4A1416" stroke-width="2"/>'+
+  '<circle cx="69" cy="46" r="3.6" fill="#2C1719"/><circle cx="87" cy="46" r="3.2" fill="#2C1719"/>'+
+  '<path d="M54 30l22 7" stroke="#4A1416" stroke-width="6" stroke-linecap="round"/>'+
+  '<path d="M97 33l-16 4" stroke="#4A1416" stroke-width="6" stroke-linecap="round"/>';
+const EM_DOZING =
+  '<path d="M57 46q9 7 18 0M78 46q7 5 14 0" fill="none" stroke="#4A1416" stroke-width="3" stroke-linecap="round"/>'+
+  '<path d="M55 33l21 4M96 35l-14 2" stroke="#4A1416" stroke-width="5" stroke-linecap="round" opacity=".65"/>'+
+  '<text class="hd-z" x="104" y="24" font-size="14" font-weight="700" fill="#FFF6F4" '+
+    'font-family="sans-serif">z</text>';
+const emSpark = (cls)=> '<svg class="em-spark '+cls+'" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5"/></svg>';
+function emberDeco(sky){
+  const night = sky==="night";
+  return '<div class="hero-deco back" aria-hidden="true">'+
+    (night ? '' : '<svg class="em-glow" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#FFB03A"/></svg>')+
+    emSpark("k1")+emSpark("k2")+emSpark("k3")+
+    '<svg class="em-bird" viewBox="0 0 120 90">'+EM_BASE+(night ? EM_DOZING : EM_AWAKE)+'</svg>'+
+  '</div>';
+}
+
 /* ---- Purple theme: the Today card as a little sky ----
    Day from 6am to 7pm by the phone's own clock, night otherwise. Bora - an
    original bunny-bear - peeks over the top edge: awake under the sun, dozing
@@ -518,9 +558,13 @@ function viewHome(main){
   // of it. The decoration shows in the purple theme only.
   const sky = heroSky();
   const heroWrap = el("div","hero-wrap sky-"+sky);
-  heroWrap.innerHTML = heroDecoBack(sky) + bearDecoBack(sky);
+  // Each theme that decorates the card brings its own: the purple sky with
+  // Bora in it, or Ember behind the red one. Only the theme's own markup goes
+  // in, so neither can turn up on the other's card.
+  const red = THEME==="red";
+  heroWrap.innerHTML = red ? emberDeco(sky) : heroDecoBack(sky) + bearDecoBack(sky);
   heroWrap.appendChild(hero);
-  heroWrap.insertAdjacentHTML("beforeend", heroDecoFront() + bearDecoFront(sky));
+  if(!red) heroWrap.insertAdjacentHTML("beforeend", heroDecoFront() + bearDecoFront(sky));
   main.appendChild(heroWrap);
   pushPromptCard(main);
 

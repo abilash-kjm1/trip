@@ -1119,6 +1119,56 @@ button, input, select, textarea{ font-family:var(--f); }
   .hd-bora, .hd-rays, .hd-star, .hd-cloud, .hd-heart.h1, .hd-heart.h2, .hd-blink, .hd-z, .hd-pop{ animation:none; }
 }
 
+/* ---- Red theme: the card, and Ember behind it ---- */
+:root[data-theme="red"] .hero.carousel{
+  background-color:#F15153;
+  background-image:linear-gradient(145deg, #FF8A66 0%, #F15153 48%, #B3262B 100%);
+  color:var(--hero-ink);
+  --hero-paper:rgba(255,246,244,.15); --hero-sep:rgba(255,246,244,.20);
+  --hero-dash:rgba(255,246,244,.34); --hero-tile:rgba(255,246,244,.18);
+}
+/* The two drawn circles are ink-coloured by default and vanish on a deep red
+   card, so they turn light here instead of disappearing. */
+:root[data-theme="red"] .hero.carousel::before{ border-color:rgba(255,246,244,.16); }
+:root[data-theme="red"] .hero.carousel::after{ border-color:rgba(255,246,244,.24); }
+:root[data-theme="red"] .hero,
+:root[data-theme="red"] .hero p{ color:var(--hero-soft); }
+:root[data-theme="red"] .hero .net small{ color:var(--hero-soft); }
+:root[data-theme="red"] .hc-av{ background:rgba(255,246,244,.20); color:#FFF6F4; }
+:root[data-theme="red"] .hc-chip{ background:rgba(255,246,244,.17); color:#FFE7E1; }
+:root[data-theme="red"] .hero .hc-foot .net{ background:rgba(255,246,244,.15); }
+:root[data-theme="red"] .hc-btn:not(:disabled){ background:#FFF6F4; color:#B3262B; }
+:root[data-theme="red"] .hc-btn:disabled{ background:rgba(255,246,244,.18); color:var(--hero-get); }
+:root[data-theme="red"] .hc-btn2{ background:rgba(255,246,244,.20); color:#FFF6F4; }
+:root[data-theme="red"] .hc-sl,
+:root[data-theme="red"] .hc-stot b{ color:#FFF6F4; }
+:root[data-theme="red"] .hc-slip{ box-shadow:inset 0 0 0 1px rgba(255,246,244,.16); }
+
+/* Room above the card for the bird, who sits in the layer behind it: his feet
+   and the bottom of his tail are hidden by the card's top edge. */
+:root[data-theme="red"] .hero-wrap{ padding-top:50px; }
+:root[data-theme="red"] .hero-deco{ display:block; position:absolute; inset:0; pointer-events:none; }
+:root[data-theme="red"] .hero-deco.back{ z-index:0; }
+.em-bird{ right:14px; top:0; width:116px; height:87px;
+  animation:emBob 3.4s ease-in-out infinite; }
+/* The tail swings from where it meets the body, not from its own middle. */
+.em-tail{ transform-box:fill-box; transform-origin:100% 50%;
+  animation:emTail 2.8s ease-in-out infinite; }
+.em-glow{ right:20px; top:-10px; width:104px; height:104px; opacity:.26;
+  animation:emPulse 4.4s ease-in-out infinite; }
+.em-spark{ fill:#FFB03A; width:9px; height:9px; animation:emRise 5s ease-in-out infinite; }
+.em-spark.k1{ right:132px; top:40px; }
+.em-spark.k2{ right:104px; top:14px; width:6px; height:6px; animation-delay:1.6s; }
+.em-spark.k3{ right:162px; top:20px; width:7px; height:7px; animation-delay:3.2s; }
+@keyframes emBob{ 0%,100%{ transform:translateY(0) rotate(0); } 50%{ transform:translateY(-4px) rotate(-1.5deg); } }
+@keyframes emTail{ 0%,100%{ transform:rotate(0); } 50%{ transform:rotate(-8deg); } }
+@keyframes emPulse{ 0%,100%{ opacity:.18; transform:scale(.9); } 50%{ opacity:.3; transform:scale(1.06); } }
+@keyframes emRise{ 0%{ opacity:0; transform:translateY(8px) scale(.5); } 35%{ opacity:.9; }
+  100%{ opacity:0; transform:translateY(-18px) scale(1); } }
+@media (prefers-reduced-motion:reduce){
+  .em-bird, .em-tail, .em-glow, .em-spark{ animation:none; }
+}
+
 /* Day: a soft lilac sky fading to pink. The card's words keep their colours. */
 :root[data-theme="purple"] .hero-wrap .hero.carousel::before,
 :root[data-theme="purple"] .hero-wrap .hero.carousel::after{ display:none; }
@@ -2691,10 +2741,10 @@ span.af-pill{ cursor:default; padding-right:12px; }
    under a soft shine. Only the Apricot theme shows any of it.
    ============================================================ */
 .bear-deco, .hc-honey{ display:none; }
-:root:not([data-theme="purple"]) .hero-wrap{ padding-top:96px; }
-:root:not([data-theme="purple"]) .bear-deco{ display:block; position:absolute; inset:0; pointer-events:none; --ct:calc(96px + var(--s4)); }
-:root:not([data-theme="purple"]) .bear-deco.back{ z-index:0; }
-:root:not([data-theme="purple"]) .bear-deco.front{ z-index:2; }
+:root:not([data-theme="purple"]):not([data-theme="red"]) .hero-wrap{ padding-top:96px; }
+:root:not([data-theme="purple"]):not([data-theme="red"]) .bear-deco{ display:block; position:absolute; inset:0; pointer-events:none; --ct:calc(96px + var(--s4)); }
+:root:not([data-theme="purple"]):not([data-theme="red"]) .bear-deco.back{ z-index:0; }
+:root:not([data-theme="purple"]):not([data-theme="red"]) .bear-deco.front{ z-index:2; }
 .bear-deco svg, .bear-deco .mp-ffly{ position:absolute; overflow:visible; }
 .mp-o{ stroke:#3A2A1E; stroke-width:2.6; stroke-linejoin:round; stroke-linecap:round; }
 .mp-rim{ stroke:#FFFFFF; stroke-width:8; stroke-linejoin:round; paint-order:stroke; }
@@ -2763,7 +2813,7 @@ span.af-pill{ cursor:default; padding-right:12px; }
 @keyframes mpFfly{ 0%{ transform:translate(0,0); opacity:.2; } 25%{ opacity:1; } 50%{ transform:translate(24px,-16px); opacity:.35; } 75%{ opacity:1; } 100%{ transform:translate(0,0); opacity:.2; } }
 
 /* inside the card: honey and shine, beneath everything the card says */
-:root:not([data-theme="purple"]) .hc-honey{ display:block; position:absolute; inset:0; z-index:0; pointer-events:none;
+:root:not([data-theme="purple"]):not([data-theme="red"]) .hc-honey{ display:block; position:absolute; inset:0; z-index:0; pointer-events:none;
   overflow:hidden; border-radius:inherit; }
 .hc-honey::after{ content:""; position:absolute; inset:0; border-radius:inherit;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.38), inset 0 -22px 34px -24px rgba(120,60,10,.28); }
@@ -3050,6 +3100,42 @@ span.af-pill{ cursor:default; padding-right:12px; }
   --hero-a:#E4D7F9; --hero-b:#A98BE3; --hero-ink:#2A1F3D; --hero-soft:#584A72;
   --hero-owe:#9B2C55; --hero-get:#1D5F4F; --hero-line:rgba(42,31,61,.14);
   --hero-track:rgba(42,31,61,.18); --hero-glow:rgba(74,40,140,.55);
+}
+
+/* ---- Red: coral on warm paper ----------------------------------------
+   One accent (#F15153, the same red the settle-up email arrives in), warm
+   paper under it, and an ink that is nearly black with red still in it. The
+   feature card is the only place the accent runs at full strength; everywhere
+   else it is a tint or a text-weight ember. */
+:root[data-theme="red"]{
+  --cream:#FFF6F4;
+  --surface:#FFFFFF;
+  --ink:#2C1719;
+  --ink-2:#77595B;
+  --ink-3:#B29A9B;
+  --line:#F7E3E0;
+  --line-2:#FCEFED;
+
+  --apricot:#F15153;          /* the feature panel */
+  --apricot-dk:#B3262B;       /* links, icons, anything that must read as text */
+  --apricot-lt:#FFE7E3;       /* tints behind icons and input surfaces */
+
+  --good:#2C6A4F;
+  --bad:#B3262B;
+
+  --shadow:0 1px 2px rgba(44,23,25,.05), 0 6px 18px rgba(44,23,25,.07);
+  --green-lt:rgba(44,106,79,.12);
+  --fill-1:rgba(119,89,91,.06);
+  --fill-2:rgba(119,89,91,.10);
+  --fill-3:rgba(119,89,91,.16);
+}
+/* The card is the accent at full strength, so everything on it turns light -
+   including what you owe, which cannot be red on red. Amber for money going
+   out, mint for money coming back. */
+:root[data-theme="red"]{
+  --hero-a:#FF8A66; --hero-b:#B3262B; --hero-ink:#FFF6F4; --hero-soft:#FFD9CF;
+  --hero-owe:#FFE0A3; --hero-get:#B9EFD0; --hero-line:rgba(255,246,244,.22);
+  --hero-track:rgba(255,246,244,.30); --hero-glow:rgba(177,38,43,.6);
 }
 
 

@@ -83,7 +83,8 @@ const subs   = {};                          // gid -> unsubscribe
    on the first paint rather than flickering once the database answers. */
 const THEMES = [
   {k:"warm",   n:"Warm",   m:"Cream and apricot", sw:["#F4EEE6","#EEB586","#2F332D"]},
-  {k:"purple", n:"Purple", m:"Borahae \u{1F49C}",  sw:["#F8F5FD","#C4AEEF","#2A1F3D"]}
+  {k:"purple", n:"Purple", m:"Borahae \u{1F49C}",  sw:["#F8F5FD","#C4AEEF","#2A1F3D"]},
+  {k:"red",    n:"Red",    m:"Ember \u{1F525}",    sw:["#FFF6F4","#F15153","#2C1719"]}
 ];
 let THEME = lsGet(LS.theme, "warm");
 function applyTheme(k){
