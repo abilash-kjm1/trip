@@ -62,15 +62,17 @@ function friendsAcross(){
     .sort((a,b)=> size(b)-size(a) || a.name.localeCompare(b.name));
 }
 
-/* What am I paying them for? The newest thing we both share, so the panel can
-   name it instead of saying "a balance". */
-function whatFor(gid, who){
+/* Everything the two of us are in together in this group, newest first. The
+   card names the expense only when there is exactly one of them - naming the
+   newest of five read as though that one bill were the whole debt, and sat
+   directly under the group's own name, where it looked like a second, wrong
+   group. */
+function sharedWith(gid, who){
   const me = meIn(gid);
-  const both = expensesOf(gid).filter(e=>{
+  return expensesOf(gid).filter(e=>{
     const sh = sharesOf(e);
     return sh[me] && (sh[who] || e.payer===who);
   }).sort((a,b)=> (b.at||0)-(a.at||0) );
-  return both.length ? both[0].desc : null;
 }
 
 /* Ask somebody to settle up. The email goes out on the scheduler's next pass,
@@ -474,7 +476,13 @@ function viewHome(main){
   }
   slides.forEach((p,i)=>{
     const pay = p.dir==="pay", one = p.lines.length===1;
-    const forWhat = one ? whatFor(p.gid, p.who) : null;
+    // One bill between us: name it. Several: say how many, because the group
+    // is already on the chip above and one bill's name is not the reason.
+    const shared = one ? sharedWith(p.gid, p.who) : null;
+    const forWhat = !one ? null
+      : shared.length===1 ? "for "+esc(shared[0].desc)
+      : shared.length>1   ? "across "+shared.length+" expenses"
+      : "in "+esc(groupName(p.gid));
     const key = p.gid+"|"+p.who;
     const sl = el("div","hc-slide "+(pay ? "owe" : "get")+(one ? "" : " multi"));
     sl.setAttribute("role","group");
@@ -491,8 +499,7 @@ function viewHome(main){
       '<p class="hc-line">'+(pay ? 'You owe <b>'+esc(p.who)+'</b>' : '<b>'+esc(p.who)+'</b> owes you')+
         (p.mixed ? ', on balance' : '')+'</p>'+
       '<h2 class="hc-amt">'+money(p.amt, p.gid)+'</h2>'+
-      (one ? '<p class="hc-for">'+(forWhat ? 'for '+esc(forWhat) : 'in '+esc(groupName(p.gid)))+'</p>'
-           : slipHTML(p))+
+      (one ? '<p class="hc-for">'+forWhat+'</p>' : slipHTML(p))+
       '<div class="act"></div>';
     // Each line of the slip opens that group, at what the two of us share in it.
     [].forEach.call(sl.querySelectorAll(".hc-sl"), (line)=>{
