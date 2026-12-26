@@ -16,7 +16,13 @@ let NOTIF_LIST = [];              // {id, icon, text, gid} on screen now, newest
 let NOTIF_SHADOW = {};            // gid -> {expenses:{k:{sig,label}}, payments:{k:{sig,label}}}
 let NOTIF_KNOWN_GROUPS = null;    // group ids already accounted for, once the baseline is set
 let NOTIF_SELF_UNTIL = 0;         // Date.now() until which my own writes are not news
-const NOTIF_CAP = 5;
+const NOTIF_CAP = 3;
+/* Each card clears itself after a few seconds. They used to sit there
+   until every one of them had been tapped away, and while they did they
+   covered the flag, the refresh and your picture - so a busy minute in a
+   group locked the top of the screen. The close button stays, for
+   whoever wants them gone sooner. */
+const NOTIF_LIFE = 6500;
 
 /* Every local write goes through push/set/del/upd/updStrict in app-js.js,
    each of which calls this first - so whatever THIS device just did is
@@ -32,8 +38,10 @@ function notifSelfGrace(){ NOTIF_SELF_UNTIL = Date.now() + 2500; }
    something changed, red for something removed, green for money paid,
    violet for a group. */
 function notifPush(kind, icon, text, gid){
-  NOTIF_LIST.unshift({id:"n"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), kind, icon, text, gid});
+  const id = "n"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  NOTIF_LIST.unshift({id, kind, icon, text, gid});
   if(NOTIF_LIST.length > NOTIF_CAP) NOTIF_LIST.length = NOTIF_CAP;
+  setTimeout(()=> notifDismiss(id), NOTIF_LIFE);
   notifRender();
 }
 function notifDismiss(id){

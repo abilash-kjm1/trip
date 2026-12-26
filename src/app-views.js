@@ -48,7 +48,11 @@ function render(){
       : esc(initials(USER.name));
   }
   const nAdd = $("navAdd");
-  if(nAdd) nAdd.hidden = !USER || !mayUse();
+  // Not on Groups or Account: on Groups the thing you add is a group, and its
+  // own + is already on the screen - two plus circles, one on top of the
+  // other, only ever read as a fault. Every other screen keeps it.
+  if(nAdd) nAdd.hidden = !USER || !mayUse()
+    || (!CURRENT && !ADMIN_VIEW && !ADMIN_PEOPLE && (TAB==="groups" || TAB==="account"));
   // Online, offline or syncing - only once somebody is signed in.
   document.querySelectorAll("[data-net]").forEach(np=>{ np.hidden = !USER; });
   if(USER && typeof netShow==="function") netShow();
@@ -83,6 +87,10 @@ function render(){
       : TAB==="home" && USER ? SIDES[SIDE].name+" · "+new Date().toLocaleDateString(undefined, {weekday:"long", month:"long", day:"numeric"})
       : USER ? SIDES[SIDE].name : "Settle";
   }
+  // A sideways row only fades at its edge while there is more past it.
+  document.querySelectorAll(".frow, .vz-scope").forEach(rw=>{
+    rw.classList.toggle("scrollable", rw.scrollWidth - rw.clientWidth > 4);
+  });
   // Payments waiting on me to say they arrived, and answers to mine.
   if(typeof arrivals==="function") arrivals();
   // What just changed - added, edited, deleted, or being added to a group.
@@ -484,9 +492,17 @@ function sectionAdd(main, gid){
   const sel={}; ppl.forEach(n=> sel[n]=true );
   let open = null;                            // "payer" | "split" | null
 
-  const card=el("div","card addform qa2");
+  /* Folded by default. Open, it took a whole screen before the first
+     expense, so what the group actually spent started two scrolls down - and
+     it stood directly under the + that does the same job. One tap opens it,
+     and it stays open until the screen is left. */
+  const card=el("div","card addform qa2 folded");
   card.innerHTML=
-    '<div class="af-head"><h2 class="ah">Add an expense</h2>'+
+    '<div class="af-head">'+
+      '<button class="af-open" id="afOpen" type="button" aria-expanded="false">'+
+        '<span class="ms af-open-ic" aria-hidden="true">add</span>'+
+        '<h2 class="ah">Add an expense</h2>'+
+        '<span class="ms af-open-ch" aria-hidden="true">expand_more</span></button>'+
       '<button class="af-more" id="afMore" type="button">More options</button></div>'+
     '<div class="af-main">'+
       '<label class="af-amt"><span class="af-cur" aria-hidden="true">'+esc(curSym(gid))+'</span>'+
@@ -606,6 +622,11 @@ function sectionAdd(main, gid){
   }));
   q("afAdd").addEventListener("click", add);
   q("afMore").addEventListener("click", ()=> sheetExpense(null) );
+  q("afOpen").addEventListener("click", ()=>{
+    const open = card.classList.toggle("folded")===false;
+    q("afOpen").setAttribute("aria-expanded", open ? "true" : "false");
+    if(open) setTimeout(()=>{ const a=q("afAmt"); if(a) a.focus(); }, 60);
+  });
   draw();
 
   FORM={sig:sig, node:card, refresh:draw};
@@ -614,6 +635,13 @@ function sectionAdd(main, gid){
 /* ---------- expenses, with the filters the tracker had ---------- */
 const EXP_ALL = {};     // gid -> the whole list is showing, not just the latest
 let EXP_TUNE = false;   // the split-size filters are open
+/* Every row used to carry a line per person, so four people meant five lines
+   an expense and the list ran away down the screen. Useful the first time you
+   look at a bill and noise every time after, so it is a switch now - off by
+   default, remembered on this device, and the row still says what your own
+   share was either way. */
+const LS_EXP_SHARES = "settle.expshares.v1";
+let EXP_SHARES = lsGet(LS_EXP_SHARES, false) === true;
 
 /* One search box, one row of "who paid", and calm rows: what it was, who
    paid and when on one line, the amount and my share on the right. Who it
@@ -627,6 +655,8 @@ function groupExpenses(main, gid){
   bar.innerHTML=
     '<label class="exsearch"><span class="ms" aria-hidden="true">search</span>'+
       '<input id="fq" type="search" placeholder="Search expenses" aria-label="Search expenses" autocomplete="off"></label>'+
+    '<button class="extune" id="fShares" type="button" aria-label="Show what each person owes on every expense">'+
+      '<span class="ms" aria-hidden="true">format_list_bulleted</span></button>'+
     '<button class="extune" id="fTune" type="button" aria-label="Filter by how it was split">'+
       '<span class="ms" aria-hidden="true">tune</span></button>';
   main.appendChild(bar);
@@ -656,6 +686,13 @@ function groupExpenses(main, gid){
     $("fWays").appendChild(c);
   });
   $("fTune").addEventListener("click", ()=>{ EXP_TUNE=!EXP_TUNE; refreshChips(); });
+  $("fShares").addEventListener("click", ()=>{
+    EXP_SHARES=!EXP_SHARES; lsSet(LS_EXP_SHARES, EXP_SHARES);
+    $("fShares").setAttribute("aria-pressed", EXP_SHARES ? "true" : "false");
+    toast(EXP_SHARES ? "Showing each person's share" : "Each person's share hidden");
+    draw();
+  });
+  $("fShares").setAttribute("aria-pressed", EXP_SHARES ? "true" : "false");
   function refreshChips(){
     [].forEach.call($("fPayer").children,(c,i)=> c.setAttribute("aria-pressed", FILT.payer===payers[i]?"true":"false"));
     [].forEach.call($("fWays").children,(c,i)=> c.setAttribute("aria-pressed", FILT.ways===ways[i]?"true":"false"));
@@ -739,7 +776,8 @@ function groupExpenses(main, gid){
       // a one-line "receipt" repeating the amount already on the right is
       // noise, so that expense just keeps its header.
       const soloSelf = between.length===1 && between[0]===e.payer;
-      const plist = soloSelf ? "" : between.map(name=> personRow(name, name===e.payer, sh[name]||0)).join("");
+      const plist = (soloSelf || !EXP_SHARES) ? ""
+        : between.map(name=> personRow(name, name===e.payer, sh[name]||0)).join("");
       // Paid for other people entirely, with no share of it themselves - a
       // different kind of line from an ordinary split, so it gets its own
       // colour (the same green used for money coming back to somebody)
@@ -888,7 +926,7 @@ function sectionPayments(main, gid){
   pays.forEach(p=>{
     const r=el("button","row");
     r.innerHTML='<span class="cat teal"><span class="ms" aria-hidden="true">payments</span></span>'+
-      '<span class="body"><span class="t1">'+esc(p.from)+' paid '+esc(p.to)+'</span>'+
+      '<span class="body"><span class="t1">'+esc(p.from===ME?"You":p.from)+' paid '+esc(p.to===ME?"you":p.to)+'</span>'+
       '<span class="t2">'+esc(fmtAdded(p.at))+(p.note?" · "+esc(p.note):"")+payStateHTML(p, gid)+'</span></span>'+
       '<span class="right"><span class="amt pos">'+money(p.amount)+'</span></span>';
     r.addEventListener("click", ()=>sheetSettle(p.from, p.to, p.amount, p));
@@ -956,7 +994,7 @@ function viewActivity(main){
   const monthKey = (ts)=>{ const d=new Date(ts||0); return d.getFullYear()+"-"+d.getMonth(); };
   const monthName = (ts)=> ts ? new Date(ts).toLocaleDateString(undefined,{month:"long", year:"numeric"}) : "Undated";
   // Totals per currency: a day in a rupee group and a dollar group shows both.
-  const spent = (bag)=> moneyMulti(bag)+" spent";
+  const spent = (bag)=> moneyMulti(bag)+" spent in total";
 
   const shown = items.slice(0,200);
   let month=null, day=null, card=null, dayTotal={}, dayOut=null, monthTotal={}, monthOut=null;

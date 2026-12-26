@@ -537,6 +537,19 @@ img.av{ object-fit:cover; background:var(--fill-1); }
 }
 .field textarea{ min-height:84px; resize:vertical; line-height:1.4; }
 .field input::placeholder, .field textarea::placeholder{ color:var(--label-3); }
+/* A date field is the browser's own control, and left alone it arrives in
+   the middle of a sheet looking like nothing else in it: its own type
+   size, its own grey, and a calendar button in the system's colour. */
+.field input[type="date"]{ display:flex; align-items:center; font-variant-numeric:tabular-nums;
+  letter-spacing:0; text-align:left; }
+.field input[type="date"]::-webkit-datetime-edit{ padding:0; color:var(--label); }
+.field input[type="date"]::-webkit-datetime-edit-fields-wrapper{ padding:0; }
+.field input[type="date"]::-webkit-calendar-picker-indicator{
+  width:24px; height:24px; margin:0; padding:3px; border-radius:7px; cursor:pointer;
+  opacity:.55; transition:opacity .18s, background .18s; }
+.field input[type="date"]::-webkit-calendar-picker-indicator:hover{
+  opacity:1; background:var(--apricot-lt); }
+.field input[type="date"]::-webkit-inner-spin-button{ display:none; }
 .field input:focus, .field select:focus, .field textarea:focus{
   outline:none; background:var(--surface); box-shadow:inset 0 0 0 2px var(--tint); }
 .field .help{ font-size:13px; color:var(--label-2); margin-top:7px; padding-left:4px; line-height:1.45; }
@@ -547,7 +560,7 @@ img.av{ object-fit:cover; background:var(--fill-1); }
 
 .chips{ display:flex; flex-wrap:wrap; gap:8px; }
 .chip{
-  display:inline-flex; align-items:center; gap:6px; min-height:42px; padding:9px 15px;
+  display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:10px 15px;
   border-radius:21px; border:0; background:var(--fill-1); color:var(--label);
   font-size:15px; font-weight:500; letter-spacing:-.015em; cursor:pointer;
   transition:transform .34s var(--spring), background .18s, color .18s;
@@ -797,6 +810,15 @@ button, input, select, textarea{ font-family:var(--f); }
 .topline .btn{ flex:0 0 auto; padding:11px 18px; }
 @media (max-width:999px){ .topline .btn{ display:none; } }
 .eyebrow{ font-size:12px; font-weight:500; color:var(--ink-3); margin:var(--s2) 0 0; }
+/* On a phone every point of height above the card is height the card
+   loses at the bottom, where the + is waiting. */
+@media (max-width:460px){
+  .topline{ gap:var(--s3); }
+  .topline .display{ font-size:26px; }
+  .topline .eyebrow{ margin-top:4px; }
+  .hero{ padding:var(--s4) var(--s4) var(--s3); margin-top:var(--s3); }
+  .hc-foot{ margin-top:var(--s4); padding-top:var(--s2); }
+}
 .lead{ color:var(--ink-2); font-size:14px; line-height:1.55; }
 .fine{ color:var(--ink-3); font-size:12.5px; line-height:1.55; }
 .help{ color:var(--ink-3); font-size:12.5px; }
@@ -1257,6 +1279,9 @@ button, input, select, textarea{ font-family:var(--f); }
 }
 @media (max-width:999px){
   .wrap{ padding-bottom:calc(var(--nav-gap) + var(--safe-b) + var(--nav-h) + 110px); }
+  /* The + floats just clear of the bar rather than well above it, so the
+     band of screen that nothing may rest in is as shallow as it can be. */
+  .nav-fab{ bottom:calc(var(--nav-gap) + var(--safe-b) + var(--nav-h) + 2px); }
   .toast{ bottom:calc(var(--nav-gap) + var(--safe-b) + var(--nav-h) + 84px); }
 }
 @media (min-width:1000px){ .nav-fab{ display:none !important; } }
@@ -1311,7 +1336,7 @@ button, input, select, textarea{ font-family:var(--f); }
 .vz-tip.other{ fill:color-mix(in srgb, var(--ink) 24%, transparent); } .vz-dot.other{ fill:var(--ink-3); }
 .vz-amt{ position:absolute; z-index:1; transform:translate(-50%,-50%); padding:2px 8px; border-radius:999px;
   background:var(--surface); box-shadow:0 0 0 1px var(--line), 0 3px 8px -4px rgba(0,0,0,.18);
-  font-size:11px; font-weight:700; line-height:1.4; color:var(--ink-2); white-space:nowrap; font-variant-numeric:tabular-nums;
+  font-size:12.5px; font-weight:700; line-height:1.4; color:var(--ink); white-space:nowrap; font-variant-numeric:tabular-nums;
   pointer-events:none; transition:opacity .25s ease; }
 .vz-amt.out{ color:var(--bad); } .vz-amt.in{ color:var(--good); }
 /* The button is given the face's exact size - left to shrink-wrap, it came
@@ -1327,15 +1352,15 @@ button, input, select, textarea{ font-family:var(--f); }
 .vz-net.dense .vz-node .av{ font-size:13px; }
 .vz-node.is-me .av{ font-size:16px;
   box-shadow:0 0 0 3px var(--surface), 0 0 0 5.5px var(--apricot), 0 8px 18px -8px rgba(0,0,0,.4); }
-.vz-nm{ position:absolute; left:50%; top:calc(100% + 6px); transform:translateX(-50%); max-width:88px;
-  font-size:11.5px; font-weight:600; line-height:1.2; color:var(--ink-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.vz-nm{ position:absolute; left:50%; top:calc(100% + 6px); transform:translateX(-50%); max-width:96px;
+  font-size:13px; font-weight:650; line-height:1.2; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .vz-node.up .vz-nm{ top:auto; bottom:calc(100% + 6px); }
 /* Sits on the bottom edge of your face, like a name tag: below it would run
    into the label of any arrow heading downwards. The ring of surface colour
    separates it from the face and from any line passing behind. */
 .vz-node.is-me .vz-nm{ top:auto; bottom:-8px; padding:1px 8px; border-radius:999px;
   background:var(--apricot-dk); color:var(--surface); box-shadow:0 0 0 2px var(--surface);
-  font-size:9.5px; font-weight:700; line-height:1.5; letter-spacing:.06em; text-transform:uppercase; }
+  font-size:10.5px; font-weight:700; line-height:1.5; letter-spacing:.06em; text-transform:uppercase; }
 .vz-node:focus:not(:focus-visible){ outline:none; }
 .vz-net.focus .vz-edge.dim, .vz-net.focus .vz-amt.dim{ opacity:.1; }
 .vz-net.focus .vz-dot.dim{ visibility:hidden; }
@@ -2054,8 +2079,12 @@ button, input, select, textarea{ font-family:var(--f); }
   box-shadow:0 0 0 3px rgba(238,181,134,.22), 0 0 20px 3px rgba(238,181,134,.55); }
 .gx-plus .ms{ font-size:26px; }
 @media (hover:hover){ .gx-new:hover{ border-color:var(--apricot-dk); box-shadow:none; } }
-.gx-grid.enter .gx-tile{ animation:gxRise .6s cubic-bezier(.22,.61,.36,1) both; animation-delay:calc(var(--i, 0) * 60ms); }
+/* The names have to be legible the whole way in, so the tiles start part of
+   the way up rather than invisible, and the queue behind them is capped. */
+.gx-grid.enter .gx-tile{ animation:gxTile .34s cubic-bezier(.22,.61,.36,1) both;
+  animation-delay:calc(min(var(--i, 0), 6) * 34ms); }
 @keyframes gxRise{ from{ opacity:0; transform:translateY(16px) scale(.97); } }
+@keyframes gxTile{ from{ opacity:.45; transform:translateY(12px) scale(.985); } }
 @media (prefers-reduced-motion:reduce){
   .gx-grid.enter .gx-tile, .gx-bal.enter .gx-in{ animation:none; }
   .gx-tile{ transition:none; }
@@ -2091,10 +2120,13 @@ button, input, select, textarea{ font-family:var(--f); }
 .ix-bankname{ font-size:13px; font-weight:800; letter-spacing:.08em; color:var(--apricot); }
 .ix-handle{ margin-top:auto; font-size:clamp(17px, 4.8vw, 22px); font-weight:600; letter-spacing:.02em;
   font-variant-numeric:tabular-nums; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.ix-handle.ph{ color:rgba(252,250,245,.38); }
+/* The empty card is the first thing on the Pay screen, and at 38% its own
+   words were barely on it. */
+.ix-handle.ph{ color:rgba(252,250,245,.66); }
 .ix-holder{ margin-top:6px; font-size:12px; font-weight:600; letter-spacing:.12em; text-transform:uppercase;
   color:rgba(252,250,245,.72); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.ix-card.blank .ix-holder{ text-transform:none; letter-spacing:0; font-weight:500; white-space:normal; }
+.ix-card.blank .ix-holder{ text-transform:none; letter-spacing:0; font-weight:500; white-space:normal;
+  color:rgba(252,250,245,.86); }
 .ix-card-acts{ display:flex; justify-content:center; gap:8px; max-width:420px; margin:12px auto 0; }
 .ix-act{ display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:999px; border:1px solid var(--line);
   background:var(--surface); color:var(--ink); font:inherit; font-size:13px; font-weight:600; cursor:pointer;
@@ -2384,6 +2416,23 @@ a.etx-open{ display:flex; align-items:center; justify-content:center; text-decor
   letter-spacing:-.01em; color:var(--ink); text-align:left; }
 .af-more{ border:0; background:transparent; padding:6px 2px; font:inherit; font-size:13px;
   font-weight:600; color:var(--apricot-dk); cursor:pointer; -webkit-tap-highlight-color:transparent; }
+/* Folded, the whole form is one row you tap. */
+.af-open{ flex:1; min-width:0; display:flex; align-items:center; gap:9px; min-height:44px;
+  margin:-4px 0 -4px -2px; padding:0 2px; border:0; background:transparent; font:inherit;
+  color:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.af-open-ic{ flex:0 0 auto; display:flex; align-items:center; justify-content:center;
+  width:28px; height:28px; border-radius:50%; font-size:20px;
+  background:var(--apricot-lt); color:var(--apricot-dk); }
+.af-open .ah{ flex:1; min-width:0; }
+.af-open-ch{ flex:0 0 auto; font-size:22px; color:var(--ink-3);
+  transition:transform .22s cubic-bezier(.22,.61,.36,1); }
+.af-open[aria-expanded="true"] .af-open-ch{ transform:rotate(180deg); }
+.qa2.folded{ padding:var(--s3) var(--s4); }
+.qa2.folded .af-head{ margin-bottom:0; }
+.qa2.folded .af-main, .qa2.folded .af-sum, .qa2.folded .af-panel,
+.qa2.folded .af-foot{ display:none !important; }
+.qa2.folded .af-more{ display:none; }
+@media (prefers-reduced-motion:reduce){ .af-open-ch{ transition:none; } }
 .af-main{ display:flex; gap:var(--s2); align-items:stretch; }
 .af-amt, .af-desc{ min-height:56px; border-radius:14px; background:var(--surface);
   border:1px solid rgba(180,112,62,.24); transition:border-color .15s, box-shadow .15s; }
@@ -2882,7 +2931,7 @@ span.af-pill{ cursor:default; padding-right:12px; }
 
 .bar-lead{ flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:10px; }
 .bar .brandwrap{ padding-left:4px; }
-.bar-titles{ min-width:0; display:flex; flex-direction:column; justify-content:center; gap:1px; }
+.bar-titles{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:1px; }
 .bar-eyebrow{ display:none; font-size:10.5px; font-weight:700; letter-spacing:.13em; text-transform:uppercase;
   color:var(--apricot-dk); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .bar h1{ position:static; left:auto; transform:translateY(4px); max-width:100%; margin:0; text-align:left;
@@ -2934,6 +2983,17 @@ span.af-pill{ cursor:default; padding-right:12px; }
   box-shadow:0 0 0 2px var(--cream), 0 0 0 3.5px var(--apricot-dk); }
 .bar .me:active{ transform:scale(.94); }
 
+/* Inside a group the name is what the bar is for, so on a phone the side
+   switcher steps aside - the group is already on one side, and switching
+   out of here would only throw you off the screen you came to read. */
+@media (max-width:619px){
+  .bar.in-group .flagflip{ display:none !important; }
+  /* The connection light goes too: in here it is already down to a bare dot,
+     and the bar under the header says the same thing in words when there is
+     anything to say. */
+  .bar.in-group .bar-cap .netlight, .bar.in-group .bar-sep{ display:none !important; }
+  .bar.in-group .bar-tools{ gap:6px; }
+}
 @media (max-width:370px){
   .bar-in{ gap:6px; padding-left:6px; }
   .bar .brand{ font-size:20px; }
@@ -3047,8 +3107,8 @@ span.af-pill{ cursor:default; padding-right:12px; }
 .theme .swatch{ display:flex; gap:5px; margin-bottom:var(--s2); }
 .theme .swatch i{ width:22px; height:22px; border-radius:7px; display:block;
   border:1px solid rgba(0,0,0,.06); }
-.theme .n{ font-size:14px; font-weight:600; color:var(--ink); }
-.theme .m{ font-size:12px; color:var(--ink-3); margin-top:2px; }
+.theme .n{ display:block; font-size:14px; font-weight:600; color:var(--ink); }
+.theme .m{ display:block; font-size:12px; color:var(--ink-3); margin-top:2px; }
 
 /* An engraved motif, purple only. Drawn here rather than photographed: the
    seven of them are real people and their pictures are not ours to ship, so
@@ -3165,7 +3225,8 @@ span.af-pill{ cursor:default; padding-right:12px; }
 .notif-x:focus:not(:focus-visible){ outline:none; }
 .notif-x:focus-visible{ outline:2px solid var(--apricot-dk); outline-offset:1px; }
 @media (hover:hover){ .notif-card:hover{ box-shadow:inset 0 0 0 1px var(--line), 0 12px 24px -12px rgba(0,0,0,.4); } }
-@media (max-width:460px){ .notif-stack{ top:calc(var(--safe-t) + 8px); right:var(--s3); } }
+@media (max-width:460px){ .notif-stack{ top:calc(var(--safe-t) + 72px); right:10px;
+  max-width:min(250px, calc(100vw - 20px)); } }
 @media (prefers-reduced-motion:reduce){ .notif-card{ animation:none; } }
 :root[data-theme="purple"] .notif-ic{ background:rgba(109,63,191,.14); color:#6D3FBF; }
 
@@ -3396,6 +3457,61 @@ span.af-pill{ cursor:default; padding-right:12px; }
 .arr-when-back{ display:block; width:100%; margin-top:8px; padding:10px; border:0; background:none; font:inherit;
   font-size:13.5px; font-weight:600; color:var(--ink-2); cursor:pointer; }
 :root[data-theme="purple"] .arr-time .ms{ color:#6D3FBF; }
+
+
+/* ---- The other side, in one line on Today --------------------------- */
+.oside{ display:flex; align-items:center; gap:12px; width:100%; min-height:62px;
+  margin:0 0 var(--s4); padding:12px 14px; border-radius:var(--r2);
+  border:1px solid var(--line); background:var(--surface); font:inherit; color:var(--ink);
+  text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent;
+  transition:background .2s, border-color .2s, transform .15s ease; }
+.oside:active{ transform:scale(.99); }
+@media (hover:hover){ .oside:hover{ border-color:var(--apricot-dk); background:var(--fill-1); } }
+.oside:focus:not(:focus-visible){ outline:none; }
+.oside:focus-visible{ outline:2px solid var(--apricot-dk); outline-offset:2px; }
+.oside-flag{ flex:0 0 auto; width:28px; height:28px; border-radius:50%; overflow:hidden;
+  box-shadow:0 0 0 1px var(--line); }
+.oside-flag svg{ display:block; width:100%; height:100%; }
+.oside-b{ flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
+.oside-t{ font-size:15px; font-weight:700; letter-spacing:-.01em;
+  font-variant-numeric:tabular-nums; }
+.oside.live .oside-t{ color:var(--apricot-dk); }
+.oside-m{ font-size:12.5px; font-weight:600; color:var(--ink-3); }
+.oside-go{ flex:0 0 auto; font-size:20px; color:var(--ink-3); }
+:root[data-theme="purple"] .oside.live .oside-t{ color:#6D3FBF; }
+/* ============================================================
+   Touch: every control a thumb has to find is at least 44x44.
+   Where raising the box would change the drawing - the little
+   round buttons in the top bar, the filter chips, the quiet
+   text links - the box stays and an invisible pad around it
+   catches the tap instead. Nothing here changes how anything
+   looks; it only changes where a finger counts as hitting it.
+   ============================================================ */
+.notif-x, .cap-btn, .af-more, .exlink, .owe-btn, .fcount button,
+.bar .bar-back, .bar .me, .flagflip, .netlight, .gt-pill, .af-pill,
+.hc-sl, .th-more, .vz-btn, .vz-node, .seg button, .vz-toggle button{
+  position:relative; }
+.notif-x::after, .cap-btn::after, .af-more::after, .exlink::after,
+.owe-btn::after, .fcount button::after,
+.bar .bar-back::after, .bar .me::after, .flagflip::after,
+.netlight::after, .gt-pill::after, .af-pill::after,
+.hc-sl::after, .th-more::after, .vz-btn::after, .vz-node::after,
+.seg button::after, .vz-toggle button::after{
+  content:""; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:max(100%, 44px); height:max(100%, 44px); border-radius:inherit;
+  pointer-events:auto; }
+/* The filter chips under the search box are real targets, so they grow for
+   real rather than hiding a pad that the scrolling row would clip away. */
+.exfilters .chip{ min-height:44px; padding:9px 14px; font-size:13.5px; }
+.frow .chip{ min-height:44px; padding:9px 14px; }
+.exfilters .frow, .frow{ padding-top:2px; padding-bottom:8px; }
+/* The row that scrolls sideways says so: it fades out at the edge it
+   continues past, instead of stopping dead at the screen. */
+.frow, .vz-scope{
+  -webkit-mask-image:linear-gradient(90deg, #000 calc(100% - 26px), transparent);
+  mask-image:linear-gradient(90deg, #000 calc(100% - 26px), transparent); }
+.frow:not(.scrollable), .vz-scope:not(.scrollable){
+  -webkit-mask-image:none; mask-image:none; }
 
 /* ---------- printing (kept last so it wins the cascade) ---------- */
 #printArea{ display:none; }
@@ -4601,7 +4717,11 @@ function render(){
       : esc(initials(USER.name));
   }
   const nAdd = $("navAdd");
-  if(nAdd) nAdd.hidden = !USER || !mayUse();
+  // Not on Groups or Account: on Groups the thing you add is a group, and its
+  // own + is already on the screen - two plus circles, one on top of the
+  // other, only ever read as a fault. Every other screen keeps it.
+  if(nAdd) nAdd.hidden = !USER || !mayUse()
+    || (!CURRENT && !ADMIN_VIEW && !ADMIN_PEOPLE && (TAB==="groups" || TAB==="account"));
   // Online, offline or syncing - only once somebody is signed in.
   document.querySelectorAll("[data-net]").forEach(np=>{ np.hidden = !USER; });
   if(USER && typeof netShow==="function") netShow();
@@ -4636,6 +4756,10 @@ function render(){
       : TAB==="home" && USER ? SIDES[SIDE].name+" · "+new Date().toLocaleDateString(undefined, {weekday:"long", month:"long", day:"numeric"})
       : USER ? SIDES[SIDE].name : "Settle";
   }
+  // A sideways row only fades at its edge while there is more past it.
+  document.querySelectorAll(".frow, .vz-scope").forEach(rw=>{
+    rw.classList.toggle("scrollable", rw.scrollWidth - rw.clientWidth > 4);
+  });
   // Payments waiting on me to say they arrived, and answers to mine.
   if(typeof arrivals==="function") arrivals();
   // What just changed - added, edited, deleted, or being added to a group.
@@ -5037,9 +5161,17 @@ function sectionAdd(main, gid){
   const sel={}; ppl.forEach(n=> sel[n]=true );
   let open = null;                            // "payer" | "split" | null
 
-  const card=el("div","card addform qa2");
+  /* Folded by default. Open, it took a whole screen before the first
+     expense, so what the group actually spent started two scrolls down - and
+     it stood directly under the + that does the same job. One tap opens it,
+     and it stays open until the screen is left. */
+  const card=el("div","card addform qa2 folded");
   card.innerHTML=
-    '<div class="af-head"><h2 class="ah">Add an expense</h2>'+
+    '<div class="af-head">'+
+      '<button class="af-open" id="afOpen" type="button" aria-expanded="false">'+
+        '<span class="ms af-open-ic" aria-hidden="true">add</span>'+
+        '<h2 class="ah">Add an expense</h2>'+
+        '<span class="ms af-open-ch" aria-hidden="true">expand_more</span></button>'+
       '<button class="af-more" id="afMore" type="button">More options</button></div>'+
     '<div class="af-main">'+
       '<label class="af-amt"><span class="af-cur" aria-hidden="true">'+esc(curSym(gid))+'</span>'+
@@ -5159,6 +5291,11 @@ function sectionAdd(main, gid){
   }));
   q("afAdd").addEventListener("click", add);
   q("afMore").addEventListener("click", ()=> sheetExpense(null) );
+  q("afOpen").addEventListener("click", ()=>{
+    const open = card.classList.toggle("folded")===false;
+    q("afOpen").setAttribute("aria-expanded", open ? "true" : "false");
+    if(open) setTimeout(()=>{ const a=q("afAmt"); if(a) a.focus(); }, 60);
+  });
   draw();
 
   FORM={sig:sig, node:card, refresh:draw};
@@ -5167,6 +5304,13 @@ function sectionAdd(main, gid){
 /* ---------- expenses, with the filters the tracker had ---------- */
 const EXP_ALL = {};     // gid -> the whole list is showing, not just the latest
 let EXP_TUNE = false;   // the split-size filters are open
+/* Every row used to carry a line per person, so four people meant five lines
+   an expense and the list ran away down the screen. Useful the first time you
+   look at a bill and noise every time after, so it is a switch now - off by
+   default, remembered on this device, and the row still says what your own
+   share was either way. */
+const LS_EXP_SHARES = "settle.expshares.v1";
+let EXP_SHARES = lsGet(LS_EXP_SHARES, false) === true;
 
 /* One search box, one row of "who paid", and calm rows: what it was, who
    paid and when on one line, the amount and my share on the right. Who it
@@ -5180,6 +5324,8 @@ function groupExpenses(main, gid){
   bar.innerHTML=
     '<label class="exsearch"><span class="ms" aria-hidden="true">search</span>'+
       '<input id="fq" type="search" placeholder="Search expenses" aria-label="Search expenses" autocomplete="off"></label>'+
+    '<button class="extune" id="fShares" type="button" aria-label="Show what each person owes on every expense">'+
+      '<span class="ms" aria-hidden="true">format_list_bulleted</span></button>'+
     '<button class="extune" id="fTune" type="button" aria-label="Filter by how it was split">'+
       '<span class="ms" aria-hidden="true">tune</span></button>';
   main.appendChild(bar);
@@ -5209,6 +5355,13 @@ function groupExpenses(main, gid){
     $("fWays").appendChild(c);
   });
   $("fTune").addEventListener("click", ()=>{ EXP_TUNE=!EXP_TUNE; refreshChips(); });
+  $("fShares").addEventListener("click", ()=>{
+    EXP_SHARES=!EXP_SHARES; lsSet(LS_EXP_SHARES, EXP_SHARES);
+    $("fShares").setAttribute("aria-pressed", EXP_SHARES ? "true" : "false");
+    toast(EXP_SHARES ? "Showing each person's share" : "Each person's share hidden");
+    draw();
+  });
+  $("fShares").setAttribute("aria-pressed", EXP_SHARES ? "true" : "false");
   function refreshChips(){
     [].forEach.call($("fPayer").children,(c,i)=> c.setAttribute("aria-pressed", FILT.payer===payers[i]?"true":"false"));
     [].forEach.call($("fWays").children,(c,i)=> c.setAttribute("aria-pressed", FILT.ways===ways[i]?"true":"false"));
@@ -5292,7 +5445,8 @@ function groupExpenses(main, gid){
       // a one-line "receipt" repeating the amount already on the right is
       // noise, so that expense just keeps its header.
       const soloSelf = between.length===1 && between[0]===e.payer;
-      const plist = soloSelf ? "" : between.map(name=> personRow(name, name===e.payer, sh[name]||0)).join("");
+      const plist = (soloSelf || !EXP_SHARES) ? ""
+        : between.map(name=> personRow(name, name===e.payer, sh[name]||0)).join("");
       // Paid for other people entirely, with no share of it themselves - a
       // different kind of line from an ordinary split, so it gets its own
       // colour (the same green used for money coming back to somebody)
@@ -5441,7 +5595,7 @@ function sectionPayments(main, gid){
   pays.forEach(p=>{
     const r=el("button","row");
     r.innerHTML='<span class="cat teal"><span class="ms" aria-hidden="true">payments</span></span>'+
-      '<span class="body"><span class="t1">'+esc(p.from)+' paid '+esc(p.to)+'</span>'+
+      '<span class="body"><span class="t1">'+esc(p.from===ME?"You":p.from)+' paid '+esc(p.to===ME?"you":p.to)+'</span>'+
       '<span class="t2">'+esc(fmtAdded(p.at))+(p.note?" · "+esc(p.note):"")+payStateHTML(p, gid)+'</span></span>'+
       '<span class="right"><span class="amt pos">'+money(p.amount)+'</span></span>';
     r.addEventListener("click", ()=>sheetSettle(p.from, p.to, p.amount, p));
@@ -5509,7 +5663,7 @@ function viewActivity(main){
   const monthKey = (ts)=>{ const d=new Date(ts||0); return d.getFullYear()+"-"+d.getMonth(); };
   const monthName = (ts)=> ts ? new Date(ts).toLocaleDateString(undefined,{month:"long", year:"numeric"}) : "Undated";
   // Totals per currency: a day in a rupee group and a dollar group shows both.
-  const spent = (bag)=> moneyMulti(bag)+" spent";
+  const spent = (bag)=> moneyMulti(bag)+" spent in total";
 
   const shown = items.slice(0,200);
   let month=null, day=null, card=null, dayTotal={}, dayOut=null, monthTotal={}, monthOut=null;
@@ -6726,6 +6880,39 @@ function addExpenseAnywhere(){
   sheetPickGroup();
 }
 
+/* The other side, in one line. Only when there is something on it: a count
+   of its groups when they are square, the figure when they are not. Tapping
+   it goes there, the same as the flag in the bar. */
+function otherSideOutstanding(side){
+  const bag = {};
+  JOINED.forEach(g=>{
+    if(sideOf(g.id)!==side) return;
+    const v = myBalance(g.id);
+    if(Math.abs(v) > 0.004) curAdd(bag, g.id, Math.abs(v));
+  });
+  return bag;
+}
+function otherSideCard(main){
+  const os = otherSide();
+  const groups = JOINED.filter(g=> sideOf(g.id)===os );
+  if(!groups.length) return;
+  const bag = otherSideOutstanding(os);
+  const open = curKeys(bag).length > 0;
+  const b = el("button","oside"+(open ? " live" : ""));
+  b.type = "button";
+  b.innerHTML =
+    '<span class="oside-flag" aria-hidden="true">'+SIDES[os].flag+'</span>'+
+    '<span class="oside-b"><span class="oside-t">'+
+      (open ? esc(moneyMulti(bag))+' outstanding' : 'Nothing outstanding')+'</span>'+
+      '<span class="oside-m">on the '+esc(SIDES[os].name)+' side &middot; '+
+        groups.length+' '+(groups.length===1 ? 'group' : 'groups')+'</span></span>'+
+    '<span class="ms oside-go" aria-hidden="true">chevron_right</span>';
+  b.setAttribute("aria-label",
+    (open ? moneyMulti(bag)+" outstanding" : "Nothing outstanding")+
+    " on the "+SIDES[os].name+" side. Switch to it.");
+  b.addEventListener("click", flipSide);
+  main.appendChild(b);
+}
 function viewHome(main){
   // A phone shows the brand here; a computer, whose sidebar already carries
   // the brand, shows the screen's name.
@@ -6997,6 +7184,12 @@ function viewHome(main){
       '<span class="v'+multi(sharedB)+'">'+esc(moneyMulti(sharedB))+'</span>'+
       '<span class="s">Across '+joinedHere().length+' group'+(joinedHere().length===1?"":"s")+'</span></div>';
   main.appendChild(sums);
+  // Whatever is outstanding on the side that is not on screen. Without this
+  // Today can say "Everything is settled" while a whole currency's worth of
+  // debt sits one tap away, which is the one place it must never be wrong.
+  // Under the three figures, because it belongs with them: it is the fourth
+  // one, for the money this screen is not counting.
+  otherSideCard(main);
 
   /* ---- latest moments, friends and your groups ----
      Each opens with a small heading and, where there is more, a way to it.
@@ -9816,6 +10009,25 @@ function vzNetwork(L, moves){
     apply();
   });
   apply();
+  /* The faces and their names are placed over the drawing, and the lowest of
+     them can finish below the box the drawing is given - which put "You"
+     straight on top of the first line of the list underneath. Nothing in the
+     numbers says how far that reaches, so it is measured once the drawing is
+     on the screen and the room is added below it. */
+  const room=()=>{
+    if(!wrap.isConnected) return;
+    wrap.style.marginBottom = "";
+    const box=wrap.getBoundingClientRect();
+    let low=box.bottom;
+    wrap.querySelectorAll(".vz-node, .vz-nm, .vz-amt").forEach(x=>{
+      const r=x.getBoundingClientRect();
+      if(r.height) low=Math.max(low, r.bottom);
+    });
+    const over=Math.round(low-box.bottom);
+    if(over>0) wrap.style.marginBottom = (over+8)+"px";
+  };
+  requestAnimationFrame(room);
+  if(window.ResizeObserver){ const ro=new ResizeObserver(()=>room()); ro.observe(wrap); }
   return {el:wrap, people:n};
 }
 
@@ -11199,7 +11411,7 @@ function forgetCachedGroups(){
    it - at once if nothing is happening, or as soon as the person stops typing,
    closes a sheet or answers a question. Whichever tab they were on, they are
    still on after. */
-const APP_BUILD = "20261204031350";
+const APP_BUILD = "20261226011324";
 const UPDATE_EVERY_MS = 60e3;
 const UPDATE_KEY = "settle.updated.v1";     // sessionStorage: the reload was ours
 const UPDATE_TRIED = "settle.updateTried.v1";
@@ -11339,7 +11551,13 @@ let NOTIF_LIST = [];              // {id, icon, text, gid} on screen now, newest
 let NOTIF_SHADOW = {};            // gid -> {expenses:{k:{sig,label}}, payments:{k:{sig,label}}}
 let NOTIF_KNOWN_GROUPS = null;    // group ids already accounted for, once the baseline is set
 let NOTIF_SELF_UNTIL = 0;         // Date.now() until which my own writes are not news
-const NOTIF_CAP = 5;
+const NOTIF_CAP = 3;
+/* Each card clears itself after a few seconds. They used to sit there
+   until every one of them had been tapped away, and while they did they
+   covered the flag, the refresh and your picture - so a busy minute in a
+   group locked the top of the screen. The close button stays, for
+   whoever wants them gone sooner. */
+const NOTIF_LIFE = 6500;
 
 /* Every local write goes through push/set/del/upd/updStrict in app-js.js,
    each of which calls this first - so whatever THIS device just did is
@@ -11355,8 +11573,10 @@ function notifSelfGrace(){ NOTIF_SELF_UNTIL = Date.now() + 2500; }
    something changed, red for something removed, green for money paid,
    violet for a group. */
 function notifPush(kind, icon, text, gid){
-  NOTIF_LIST.unshift({id:"n"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), kind, icon, text, gid});
+  const id = "n"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  NOTIF_LIST.unshift({id, kind, icon, text, gid});
   if(NOTIF_LIST.length > NOTIF_CAP) NOTIF_LIST.length = NOTIF_CAP;
+  setTimeout(()=> notifDismiss(id), NOTIF_LIFE);
   notifRender();
 }
 function notifDismiss(id){

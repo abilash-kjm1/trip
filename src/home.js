@@ -396,6 +396,39 @@ function addExpenseAnywhere(){
   sheetPickGroup();
 }
 
+/* The other side, in one line. Only when there is something on it: a count
+   of its groups when they are square, the figure when they are not. Tapping
+   it goes there, the same as the flag in the bar. */
+function otherSideOutstanding(side){
+  const bag = {};
+  JOINED.forEach(g=>{
+    if(sideOf(g.id)!==side) return;
+    const v = myBalance(g.id);
+    if(Math.abs(v) > 0.004) curAdd(bag, g.id, Math.abs(v));
+  });
+  return bag;
+}
+function otherSideCard(main){
+  const os = otherSide();
+  const groups = JOINED.filter(g=> sideOf(g.id)===os );
+  if(!groups.length) return;
+  const bag = otherSideOutstanding(os);
+  const open = curKeys(bag).length > 0;
+  const b = el("button","oside"+(open ? " live" : ""));
+  b.type = "button";
+  b.innerHTML =
+    '<span class="oside-flag" aria-hidden="true">'+SIDES[os].flag+'</span>'+
+    '<span class="oside-b"><span class="oside-t">'+
+      (open ? esc(moneyMulti(bag))+' outstanding' : 'Nothing outstanding')+'</span>'+
+      '<span class="oside-m">on the '+esc(SIDES[os].name)+' side &middot; '+
+        groups.length+' '+(groups.length===1 ? 'group' : 'groups')+'</span></span>'+
+    '<span class="ms oside-go" aria-hidden="true">chevron_right</span>';
+  b.setAttribute("aria-label",
+    (open ? moneyMulti(bag)+" outstanding" : "Nothing outstanding")+
+    " on the "+SIDES[os].name+" side. Switch to it.");
+  b.addEventListener("click", flipSide);
+  main.appendChild(b);
+}
 function viewHome(main){
   // A phone shows the brand here; a computer, whose sidebar already carries
   // the brand, shows the screen's name.
@@ -667,6 +700,12 @@ function viewHome(main){
       '<span class="v'+multi(sharedB)+'">'+esc(moneyMulti(sharedB))+'</span>'+
       '<span class="s">Across '+joinedHere().length+' group'+(joinedHere().length===1?"":"s")+'</span></div>';
   main.appendChild(sums);
+  // Whatever is outstanding on the side that is not on screen. Without this
+  // Today can say "Everything is settled" while a whole currency's worth of
+  // debt sits one tap away, which is the one place it must never be wrong.
+  // Under the three figures, because it belongs with them: it is the fourth
+  // one, for the money this screen is not counting.
+  otherSideCard(main);
 
   /* ---- latest moments, friends and your groups ----
      Each opens with a small heading and, where there is more, a way to it.

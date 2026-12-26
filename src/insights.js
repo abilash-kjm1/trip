@@ -343,6 +343,25 @@ function vzNetwork(L, moves){
     apply();
   });
   apply();
+  /* The faces and their names are placed over the drawing, and the lowest of
+     them can finish below the box the drawing is given - which put "You"
+     straight on top of the first line of the list underneath. Nothing in the
+     numbers says how far that reaches, so it is measured once the drawing is
+     on the screen and the room is added below it. */
+  const room=()=>{
+    if(!wrap.isConnected) return;
+    wrap.style.marginBottom = "";
+    const box=wrap.getBoundingClientRect();
+    let low=box.bottom;
+    wrap.querySelectorAll(".vz-node, .vz-nm, .vz-amt").forEach(x=>{
+      const r=x.getBoundingClientRect();
+      if(r.height) low=Math.max(low, r.bottom);
+    });
+    const over=Math.round(low-box.bottom);
+    if(over>0) wrap.style.marginBottom = (over+8)+"px";
+  };
+  requestAnimationFrame(room);
+  if(window.ResizeObserver){ const ro=new ResizeObserver(()=>room()); ro.observe(wrap); }
   return {el:wrap, people:n};
 }
 

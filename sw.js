@@ -1,5 +1,5 @@
 /* Settle - offline service worker */
-const VERSION = 'settle-20261204031350';
+const VERSION = 'settle-20261226011324';
 const SHELL   = `${VERSION}-shell`;
 const FONTS   = `${VERSION}-fonts`;
 // The Firebase code: versioned files that never change, so they are kept
